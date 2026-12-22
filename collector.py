@@ -64,64 +64,33 @@ def api_get(path: str, params: dict | None = None, retries: int = 3):
 
 
 def fetch_leaderboard(limit: int) -> tuple[list[dict], str]:
-    """최신 랭킹전 리더보드 조회 (시즌 자동 탐색 + 오버라이드 지원)."""
-    candidates: list[str] = []
+    """현재 실시간 랭킹전 리더보드 조회 (SEASON_ID 지정 시에만 과거 시즌 조회)."""
     if SEASON_OVERRIDE:
-        candidates.append(SEASON_OVERRIDE)
-    else:
-        try:
-            seasons_data = api_get("/locations/global/seasonsV2")
-            items = (seasons_data or {}).get("items", [])
-            ids = sorted(
-                [str(it["id"]) for it in items if isinstance(it, dict) and it.get("id")],
-                reverse=True,
-            )
-            candidates.extend(ids[:4])
-        except Exception as e:
-            print(f"[WARN] seasonsV2 조회 실패: {e}")
+        path = f"/locations/global/pathoflegend/{quote(SEASON_OVERRIDE, safe='')}/rankings/players"
+        data = api_get(path, params={"limit": limit})
+        items = (data or {}).get("items", [])
+        if not items:
+            raise RuntimeError(f"지정한 시즌({SEASON_OVERRIDE}) 리더보드가 비어 있습니다.")
+        print(f"[OK] 지정 시즌 리더보드 로드 성공: season={SEASON_OVERRIDE}, count={len(items)}")
+        return items, SEASON_OVERRIDE
 
-        # 현재/직전 연월 후보 보조 추가
-        now = datetime.now(timezone.utc)
-        for delta_month in (0, -1):
-            y = now.year
-            m = now.month + delta_month
-            if m <= 0:
-                y -= 1
-                m += 12
-            ym = f"{y}-{m:02d}"
-            if ym not in candidates:
-                candidates.append(ym)
+    # 현재 진행 중인 실시간 랭킹전 (시즌 ID 없는 엔드포인트)
+    live_path = "/locations/global/pathoflegend/players"
+    data = api_get(live_path, params={"limit": limit})
+    items = (data or {}).get("items", [])
+    if not items:
+        raise RuntimeError(
+            "실시간 리더보드(/locations/global/pathoflegend/players) 응답이 비어 있습니다. "
+            "시즌 전환 중이거나 API 응답 구조가 변경되었는지 확인하세요."
+        )
 
-    for sid in candidates:
-        path = f"/locations/global/pathoflegend/{quote(sid, safe='')}/rankings/players"
-        try:
-            data = api_get(path, params={"limit": limit})
-            items = (data or {}).get("items", [])
-            if items:
-                print(f"[OK] 리더보드 로드 성공: season={sid}, count={len(items)}")
-                return items, sid
-        except RuntimeError as e:
-            print(f"[SKIP] {sid}: {e}")
-
-    # 폴백: 시즌ID 없는 기본 랭킹전 엔드포인트 시도
-    for fallback_path, label in (
-        ("/locations/global/pathoflegend/players", "pathoflegend-current"),
-        ("/locations/global/rankings/players", "trophy-road-fallback"),
-    ):
-        try:
-            data = api_get(fallback_path, params={"limit": limit})
-            items = (data or {}).get("items", [])
-            if items:
-                print(f"[OK] 폴백 리더보드 로드 성공: {label}, count={len(items)}")
-                return items, label
-        except RuntimeError as e:
-            print(f"[SKIP] {fallback_path}: {e}")
-
-    raise RuntimeError(
-        "리더보드 데이터를 가져오지 못했습니다. API 엔드포인트 또는 SEASON_ID 설정을 확인하세요."
-    )
-
-
+    preview = [
+        f"#{r.get('rank')} {r.get('name')} ({r.get('eloRating') if r.get('eloRating') is not None else r.get('trophies')})"
+        for r in items[:3]
+    ]
+    print(f"[OK] 실시간 리더보드 로드 성공: count={len(items)}, 상위 3명={preview}")
+    return items, "live"
+    
 def parse_best_stats(profile: dict) -> dict:
     """
     현 랭킹전(best/last Path of Legend)과 구 랭킹전(legacy best/previous) 등수 통합 비교.
