@@ -10,7 +10,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-st.set_page_config(page_title="CR 리더보드 AI 의심 계정 조회", layout="wide")
+st.set_page_config(page_title="CR AI 의심 계정 조회", layout="wide")
 
 KST = timezone(timedelta(hours=9))
 DATA_DIR = Path(__file__).parent / "data"
@@ -397,7 +397,7 @@ try:
 except Exception:
     secret_token = None
 
-st.title("클래시 로얄 리더보드 AI 의심 계정 조회")
+st.title("in200 AI 의심 계정 조회")
 
 # 사이드바 컨트롤
 with st.sidebar:
