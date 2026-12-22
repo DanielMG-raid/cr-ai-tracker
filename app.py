@@ -101,12 +101,10 @@ def build_display_df(df: pd.DataFrame) -> pd.DataFrame:
         "현재등수": pd.to_numeric(df["current_rank"], errors="coerce"),
         "현재점수": pd.to_numeric(df["current_score"], errors="coerce"),
         "최고등수": pd.to_numeric(df["best_rank_num"], errors="coerce"),
-        "기록구분": df["best_rank_source"],
         "최고점수": df["best_score"],
         "리더보드": df["리더보드"],
         "클랜": df["clan"],
         "마지막확인": df["last_checked_kst"],
-        "정지감지": df["banned_detected_kst"],
         "RoyaleAPI": df["royaleapi_url"],
     })
 
