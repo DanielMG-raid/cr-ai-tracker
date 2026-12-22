@@ -222,7 +222,6 @@ c1, c2, c3, c4 = st.columns(4)
 c1.metric("현재 리더보드", f"{total_lb}명")
 c2.metric("현재 AI 의심", f"{active_suspect_n}명")
 c3.metric("정지 감지 누적", f"{banned_total_n}명")
-c4.metric("마지막 갱신", lb_meta.get("updated_at_kst", "-"))
 
 rule_text = "최고등수 없음(-)" + (f" + #{int(threshold):,} 초과" if include_low_rank else "만")
 st.caption(
