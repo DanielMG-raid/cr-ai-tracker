@@ -1,0 +1,39 @@
+name: Collect Leaderboard
+
+on:
+  schedule:
+    - cron: "15 */2 * * *"   # 2시간마다 자동 실행 (매 짝수 시 15분 UTC)
+  workflow_dispatch:          # GitHub Actions 탭에서 수동 실행 버튼 활성화
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run collector
+        env:
+          CR_API_TOKEN: ${{ secrets.CR_API_TOKEN }}
+          CR_API_BASE_URL: https://proxy.royaleapi.dev/v1
+          LEADERBOARD_LIMIT: "200"
+        run: python collector.py
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/leaderboard.json data/battles.json
+          git diff --cached --quiet || git commit -m "chore: update leaderboard data"
+          git push
