@@ -2,7 +2,7 @@ name: Collect Leaderboard
 
 on:
   schedule:
-    - cron: "*/15 * * * *"    # 15분마다 자동 실행 (하루 최대 96회)
+    - cron: "*/30 * * * *"    # 백업·정지 감지용 30분 주기 (실시간 조회는 Streamlit이 담당)
   workflow_dispatch:          # GitHub Actions 탭에서 수동 실행 버튼 활성화
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: collect-leaderboard
-  cancel-in-progress: false   # 진행 중인 수집을 끊지 않고 다음 실행을 대기시킴
+  cancel-in-progress: false
 
 jobs:
   collect:
@@ -33,14 +33,16 @@ jobs:
           CR_API_BASE_URL: https://proxy.royaleapi.dev/v1
           LEADERBOARD_LIMIT: "200"
           SUSPECT_SAVE_THRESHOLD: "1000"
-          MAX_SUSPECT_RECHECKS: "80"
+          MAX_SUSPECT_RECHECKS: "150"
+          MAX_WORKERS: "5"
+          REQUEST_DELAY: "0.05"
         run: python collector.py
 
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/leaderboard.json data/suspects.json
+          git add data/leaderboard.json data/suspects.json data/profile_cache.json
           if git diff --cached --quiet; then
             echo "No data changes to commit."
             exit 0
