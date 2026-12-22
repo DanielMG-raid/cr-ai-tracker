@@ -111,7 +111,7 @@ def build_display_df(df: pd.DataFrame) -> pd.DataFrame:
     })
 
 
-st.title("클래시 로얄 리더보드 AI 의심 계정 조회")
+st.title("AI 의심 계정 조회")
 
 lb_data = load_json_file(str(LEADERBOARD_PATH))
 if not lb_data:
