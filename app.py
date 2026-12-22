@@ -1,4 +1,8 @@
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -8,52 +12,115 @@ import streamlit as st
 
 st.set_page_config(page_title="CR 리더보드 AI 의심 계정 조회", layout="wide")
 
+KST = timezone(timedelta(hours=9))
 DATA_DIR = Path(__file__).parent / "data"
 LEADERBOARD_PATH = DATA_DIR / "leaderboard.json"
 SUSPECTS_PATH = DATA_DIR / "suspects.json"
+PROFILE_CACHE_PATH = DATA_DIR / "profile_cache.json"
+
 DEFAULT_BASE_URL = "https://proxy.royaleapi.dev/v1"
+LEADERBOARD_LIMIT = 200
+SUSPECT_SAVE_THRESHOLD = 1000
+LIVE_CACHE_TTL_SEC = 90
+NORMAL_CACHE_TTL_HOURS = 24
+EARLY_MONTH_TTL_HOURS = 6
+MAX_WORKERS = 5
+REQUEST_DELAY = 0.04
+
+_thread_local = threading.local()
+
+
+def get_thread_session(token: str) -> requests.Session:
+    session = getattr(_thread_local, "session", None)
+    if session is None or getattr(_thread_local, "token", None) != token:
+        session = requests.Session()
+        session.headers.update({
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+        })
+        _thread_local.session = session
+        _thread_local.token = token
+    return session
+
+
+def api_get_live(
+    base_url: str,
+    token: str,
+    path: str,
+    params: dict | None = None,
+    retries: int = 2,
+):
+    session = get_thread_session(token)
+    url = f"{base_url}{path}"
+    last_err = None
+    for attempt in range(retries):
+        try:
+            res = session.get(url, params=params, timeout=12)
+            if res.status_code == 200:
+                return res.json(), "ok", None
+            if res.status_code == 404:
+                return None, "not_found", f"HTTP 404"
+            if res.status_code == 429:
+                wait = min(2 * (attempt + 1), 6)
+                time.sleep(wait)
+                last_err = "HTTP 429"
+                continue
+            last_err = f"HTTP {res.status_code}"
+            if 500 <= res.status_code < 600:
+                time.sleep(1.0)
+                continue
+            break
+        except requests.RequestException as e:
+            last_err = str(e)
+            time.sleep(0.8)
+    return None, "error", last_err or "요청 실패"
 
 
 @st.cache_data(ttl=300)
+def _load_json_cached(path_str: str, mtime_ns: int) -> dict:
+    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+
+
 def load_json_file(path_str: str) -> dict | None:
     path = Path(path_str)
     if not path.exists():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return _load_json_cached(path_str, path.stat().st_mtime_ns)
+    except Exception:
+        return None
 
 
-def lookup_single_tag(tag_input: str, token: str) -> dict:
-    clean = tag_input.strip().upper()
-    if not clean.startswith("#"):
-        clean = f"#{clean}"
-    res = requests.get(
-        f"{DEFAULT_BASE_URL}/players/{quote(clean, safe='')}",
-        headers={"Authorization": f"Bearer {token}"},
-        timeout=12,
-    )
-    res.raise_for_status()
-    return res.json()
+def parse_iso_to_ts(raw: str | None) -> int:
+    if not raw:
+        return 0
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except Exception:
+        return 0
 
 
-def parse_single_best(profile: dict) -> tuple[int | None, str, str]:
+def parse_best_stats(profile: dict) -> dict:
     ranks = []
     for k in ("bestPathOfLegendSeasonResult", "lastPathOfLegendSeasonResult"):
         r = (profile.get(k) or {}).get("rank")
         if isinstance(r, int) and r > 0:
-            ranks.append((r, "현"))
+            ranks.append((r, 0, "현"))
     ls = profile.get("leagueStatistics") or {}
     for k in ("bestSeason", "previousSeason"):
         r = (ls.get(k) or {}).get("rank")
         if isinstance(r, int) and r > 0:
-            ranks.append((r, "구"))
+            ranks.append((r, 1, "구"))
 
     if ranks:
-        ranks.sort(key=lambda x: (x[0], 0 if x[1] == "현" else 1))
-        best_rank_num = ranks[0][0]
-        best_rank_text = f"#{best_rank_num:,}" + ("(구)" if ranks[0][1] == "구" else "")
+        ranks.sort(key=lambda x: (x[0], x[1]))
+        best_rank_num, _, best_rank_source = ranks[0]
     else:
         best_rank_num = None
-        best_rank_text = "-"
+        best_rank_source = "없음"
 
     scores = [
         (profile.get(k) or {}).get("trophies")
@@ -75,7 +142,219 @@ def parse_single_best(profile: dict) -> tuple[int | None, str, str]:
             leg = (ls.get("bestSeason") or {}).get("trophies")
             best_score = f"{leg:,}(구)" if isinstance(leg, int) and leg > 0 else "-"
 
-    return best_rank_num, best_rank_text, best_score
+    return {
+        "best_rank_num": best_rank_num,
+        "best_rank_source": best_rank_source,
+        "best_score": best_score,
+    }
+
+
+@st.cache_resource
+def get_shared_profile_cache() -> dict:
+    return {"lock": threading.Lock(), "data": {}, "seeded": False}
+
+
+def seed_profile_cache_if_needed(shared: dict, now_ts: int):
+    with shared["lock"]:
+        if shared["seeded"]:
+            return
+        cache = shared["data"]
+
+        # 1) data/profile_cache.json 시딩
+        pc = load_json_file(str(PROFILE_CACHE_PATH))
+        if isinstance(pc, dict):
+            for tag, entry in pc.items():
+                if isinstance(entry, dict) and entry.get("checked_ts"):
+                    cache[tag] = entry
+
+        # 2) data/leaderboard.json으로 누락 항목 보완
+        lb = load_json_file(str(LEADERBOARD_PATH))
+        if isinstance(lb, dict):
+            meta_utc = (lb.get("meta") or {}).get("updated_at_utc")
+            seeded_ts = parse_iso_to_ts(meta_utc) or now_ts
+            seeded_ym = datetime.fromtimestamp(seeded_ts, tz=timezone.utc).strftime("%Y-%m")
+            for p in lb.get("players", []):
+                tag = p.get("tag")
+                if not tag or not p.get("profile_ok", False):
+                    continue
+                if tag not in cache:
+                    cache[tag] = {
+                        "best_rank_num": p.get("best_rank_num"),
+                        "best_rank_source": p.get("best_rank_source", "없음"),
+                        "best_score": p.get("best_score", "-"),
+                        "checked_ts": seeded_ts,
+                        "checked_ym": seeded_ym,
+                    }
+
+        shared["seeded"] = True
+
+
+def should_refresh_profile(cache_entry: dict | None, now_dt: datetime, now_ts: int) -> bool:
+    if not isinstance(cache_entry, dict):
+        return True
+    best_rank_num = cache_entry.get("best_rank_num")
+    if best_rank_num is None or best_rank_num > SUSPECT_SAVE_THRESHOLD:
+        return True
+    checked_ts = int(cache_entry.get("checked_ts") or 0)
+    if checked_ts <= 0:
+        return True
+    if (cache_entry.get("checked_ym") or "") != now_dt.strftime("%Y-%m"):
+        return True
+    ttl_hours = EARLY_MONTH_TTL_HOURS if now_dt.day <= 10 else NORMAL_CACHE_TTL_HOURS
+    return (now_ts - checked_ts) >= ttl_hours * 3600
+
+
+def _fetch_one_profile(base_url: str, token: str, tag: str):
+    if REQUEST_DELAY > 0:
+        time.sleep(REQUEST_DELAY)
+    data, outcome, err = api_get_live(base_url, token, f"/players/{quote(tag, safe='')}")
+    return tag, data, outcome, err
+
+
+@st.cache_data(ttl=LIVE_CACHE_TTL_SEC, show_spinner=False)
+def fetch_live_leaderboard(_token: str, base_url: str) -> tuple[dict | None, str | None]:
+    now_dt = datetime.now(timezone.utc)
+    now_ts = int(now_dt.timestamp())
+    now_ym = now_dt.strftime("%Y-%m")
+    now_utc_iso = now_dt.isoformat()
+    now_kst_str = now_dt.astimezone(KST).strftime("%Y-%m-%d %H:%M KST")
+
+    lb_json, lb_outcome, lb_err = api_get_live(
+        base_url, _token, "/locations/global/pathoflegend/players",
+        params={"limit": LEADERBOARD_LIMIT},
+    )
+    if lb_outcome != "ok" or not isinstance(lb_json, dict):
+        return None, f"실시간 리더보드 조회 실패 ({lb_err or lb_outcome})"
+
+    rankings = lb_json.get("items") or []
+    if not rankings:
+        return None, "실시간 리더보드 응답이 비어 있습니다."
+
+    shared = get_shared_profile_cache()
+    seed_profile_cache_if_needed(shared, now_ts)
+
+    with shared["lock"]:
+        cache_snapshot = {k: dict(v) for k, v in shared["data"].items()}
+
+    suspects_file = load_json_file(str(SUSPECTS_PATH)) or {}
+    saved_map = suspects_file.get("players") if isinstance(suspects_file.get("players"), dict) else {}
+
+    fetch_tags = []
+    seen = set()
+    for row in rankings:
+        tag = row.get("tag", "")
+        if not tag or tag in seen:
+            continue
+        seen.add(tag)
+        if should_refresh_profile(cache_snapshot.get(tag), now_dt, now_ts):
+            fetch_tags.append(tag)
+
+    fetched: dict[str, tuple[dict | None, str, str | None]] = {}
+    if fetch_tags:
+        workers = max(1, min(MAX_WORKERS, len(fetch_tags)))
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = [
+                executor.submit(_fetch_one_profile, base_url, _token, tag)
+                for tag in fetch_tags
+            ]
+            for fut in as_completed(futures):
+                tag, profile, outcome, err = fut.result()
+                fetched[tag] = (profile, outcome, err)
+
+    cache_updates: dict[str, dict] = {}
+    players_out = []
+
+    for idx, row in enumerate(rankings, start=1):
+        tag = row.get("tag", "")
+        if not tag:
+            continue
+        name = row.get("name", "-")
+        current_rank = row.get("rank", idx)
+        current_score = row.get("eloRating")
+        if current_score is None:
+            current_score = row.get("trophies")
+        clan_name = (row.get("clan") or {}).get("name", "-")
+        royaleapi_url = f"https://royaleapi.com/player/{tag.lstrip('#')}"
+
+        if tag in fetched:
+            profile, outcome, _ = fetched[tag]
+            if outcome == "ok" and isinstance(profile, dict):
+                best_info = parse_best_stats(profile)
+                cache_updates[tag] = {
+                    **best_info,
+                    "checked_ts": now_ts,
+                    "checked_ym": now_ym,
+                }
+                profile_ok = True
+                is_banned = False
+            elif outcome == "not_found":
+                prev_s = saved_map.get(tag)
+                prev_c = cache_snapshot.get(tag)
+                best_info = {
+                    "best_rank_num": (prev_s or prev_c or {}).get("best_rank_num"),
+                    "best_rank_source": "정지" if prev_s else "조회불가",
+                    "best_score": (prev_s or prev_c or {}).get("best_score", "-"),
+                }
+                profile_ok = False
+                is_banned = bool(prev_s)
+            else:
+                prev_s = saved_map.get(tag)
+                prev_c = cache_snapshot.get(tag)
+                best_info = {
+                    "best_rank_num": (prev_s or prev_c or {}).get("best_rank_num"),
+                    "best_rank_source": "오류",
+                    "best_score": (prev_s or prev_c or {}).get("best_score", "-"),
+                }
+                profile_ok = False
+                is_banned = False
+        else:
+            cached = cache_snapshot[tag]
+            best_info = {
+                "best_rank_num": cached.get("best_rank_num"),
+                "best_rank_source": cached.get("best_rank_source", "없음"),
+                "best_score": cached.get("best_score", "-"),
+            }
+            profile_ok = True
+            is_banned = False
+
+        players_out.append({
+            "tag": tag,
+            "name": name,
+            "clan": clan_name,
+            "current_rank": current_rank,
+            "current_score": current_score,
+            "best_rank_num": best_info["best_rank_num"],
+            "best_rank_source": best_info["best_rank_source"],
+            "best_score": best_info["best_score"],
+            "profile_ok": profile_ok,
+            "is_banned": is_banned,
+            "royaleapi_url": royaleapi_url,
+        })
+
+    if cache_updates:
+        with shared["lock"]:
+            shared["data"].update(cache_updates)
+
+    cache_hits = len(seen) - len(fetch_tags)
+    return {
+        "meta": {
+            "updated_at_utc": now_utc_iso,
+            "updated_at_kst": now_kst_str,
+            "season_id": "live",
+            "total_players": len(players_out),
+            "cache_hits": cache_hits,
+            "api_fetched": len(fetch_tags),
+            "source_mode": "live",
+        },
+        "players": players_out,
+    }, None
+
+
+def lookup_single_tag(tag_input: str, token: str, base_url: str) -> tuple[dict | None, str, str | None]:
+    clean = tag_input.strip().upper()
+    if not clean.startswith("#"):
+        clean = f"#{clean}"
+    return api_get_live(base_url, token, f"/players/{quote(clean, safe='')}")
 
 
 def matches_suspect_rule(
@@ -109,28 +388,35 @@ def build_display_df(df: pd.DataFrame) -> pd.DataFrame:
     })
 
 
-st.title("AI 의심 계정 조회")
+# Secrets 로드
+secret_token = None
+api_base_url = DEFAULT_BASE_URL
+try:
+    secret_token = (st.secrets.get("CR_API_TOKEN") or "").strip() or None
+    api_base_url = (st.secrets.get("CR_API_BASE_URL") or DEFAULT_BASE_URL).strip().rstrip("/")
+except Exception:
+    secret_token = None
 
-lb_data = load_json_file(str(LEADERBOARD_PATH))
-if not lb_data:
-    st.warning("아직 수집된 `data/leaderboard.json` 파일이 없습니다. 먼저 GitHub Actions를 실행해주세요.")
-    st.stop()
+st.title("클래시 로얄 리더보드 AI 의심 계정 조회")
 
-suspects_data = load_json_file(str(SUSPECTS_PATH)) or {"meta": {}, "players": {}}
-lb_meta = lb_data.get("meta", {})
-s_meta = suspects_data.get("meta", {})
-
-# 현재 리더보드 테이블 정규화
-lb_players = lb_data.get("players", [])
-lb_df = pd.DataFrame(lb_players) if lb_players else pd.DataFrame()
-
-# 저장된 의심 누적 테이블 정규화
-saved_dict = suspects_data.get("players", {})
-saved_list = list(saved_dict.values()) if isinstance(saved_dict, dict) else []
-saved_df = pd.DataFrame(saved_list) if saved_list else pd.DataFrame()
-
-# 사이드바 필터
+# 사이드바 컨트롤
 with st.sidebar:
+    st.header("실시간 갱신")
+    if st.button("지금 갱신", use_container_width=True):
+        fetch_live_leaderboard.clear()
+        _load_json_cached.clear()
+        st.session_state["_auto_tick_ts"] = time.time()
+        st.rerun()
+
+    auto_refresh = False
+    if secret_token and hasattr(st, "fragment"):
+        auto_refresh = st.toggle("자동 갱신 (2분마다)", value=False)
+        if not auto_refresh:
+            st.session_state.pop("_auto_tick_ts", None)
+    elif not secret_token:
+        st.caption("Streamlit Secrets에 `CR_API_TOKEN`을 넣으면 1~2분 실시간 API 모드가 켜집니다.")
+
+    st.divider()
     st.header("필터 설정")
     st.caption("최고등수 없음(-) 계정은 무조건 AI 의심으로 분류됩니다.")
     include_low_rank = st.toggle(
@@ -153,9 +439,54 @@ with st.sidebar:
     search_q = st.text_input("닉네임 또는 태그 검색", placeholder="예: Dino 또는 20YC")
 
     st.divider()
+    st.subheader("단건 실시간 조회")
+    if not secret_token:
+        st.caption("Streamlit Secrets에 `CR_API_TOKEN`을 넣으면 태그 실시간 조회가 활성화됩니다.")
+    else:
+        tag_q = st.text_input("플레이어 태그", placeholder="#20YC22PLG2")
+        if st.button("조회") and tag_q.strip():
+            p, outcome, err = lookup_single_tag(tag_q, secret_token, api_base_url)
+            if outcome == "ok" and isinstance(p, dict):
+                info = parse_best_stats(p)
+                b_num = info["best_rank_num"]
+                b_text = f"#{b_num:,}" if isinstance(b_num, int) else "-"
+                is_sus = matches_suspect_rule(b_num, True, include_low_rank, int(threshold))
+                label = "AI 의심" if is_sus else "정상"
+                st.success(f"[{label}] {p.get('name')} ({p.get('tag')})\n최고등수: {b_text} / 최고점수: {info['best_score']}")
+            elif outcome == "not_found":
+                st.error("정지 의심 (HTTP 404): 계정 정보를 불러올 수 없습니다.")
+            else:
+                st.error(f"조회 실패: {err}")
 
+# 데이터 로드: 토큰 있으면 실시간 API 우선 -> 실패 시 저장 JSON 백업
+lb_data = None
+live_error = None
+if secret_token:
+    with st.spinner("실시간 리더보드 조회 중..."):
+        lb_data, live_error = fetch_live_leaderboard(secret_token, api_base_url)
 
-# 리더보드 행 상태 계산 (기존 JSON 호환 포함)
+if not lb_data:
+    if live_error:
+        st.warning(f"{live_error} — 저장된 백업 데이터(`data/leaderboard.json`)로 표시합니다.")
+    lb_data = load_json_file(str(LEADERBOARD_PATH))
+
+if not lb_data:
+    st.warning("표시할 데이터가 없습니다. Streamlit Secrets에 `CR_API_TOKEN`을 등록하거나 GitHub Actions를 실행해주세요.")
+    st.stop()
+
+suspects_data = load_json_file(str(SUSPECTS_PATH)) or {"meta": {}, "players": {}}
+lb_meta = lb_data.get("meta", {})
+s_meta = suspects_data.get("meta", {})
+is_live_mode = lb_meta.get("source_mode") == "live"
+
+lb_players = lb_data.get("players", [])
+lb_df = pd.DataFrame(lb_players) if lb_players else pd.DataFrame()
+
+saved_dict = suspects_data.get("players", {})
+saved_list = list(saved_dict.values()) if isinstance(saved_dict, dict) else []
+saved_df = pd.DataFrame(saved_list) if saved_list else pd.DataFrame()
+
+# 리더보드 행 상태 계산
 if not lb_df.empty:
     if "profile_ok" not in lb_df.columns:
         lb_df["profile_ok"] = lb_df["best_rank_source"] != "오류"
@@ -165,10 +496,14 @@ if not lb_df.empty:
     lb_df["banned_detected_kst"] = ""
     lb_df["리더보드"] = "현재"
 
-    # saved_dict에 정지 기록이 있으면 반영
     if saved_dict:
+        # 실시간 200 OK로 확인된 유저는 과거 정지 기록을 덮어쓰지 않음
         lb_df["is_banned"] = lb_df.apply(
-            lambda r: bool(r.get("is_banned")) or bool(saved_dict.get(r["tag"], {}).get("is_banned")),
+            lambda r: bool(r.get("is_banned"))
+            or (
+                (not bool(r.get("profile_ok")))
+                and bool(saved_dict.get(r["tag"], {}).get("is_banned"))
+            ),
             axis=1,
         )
         lb_df["banned_detected_kst"] = lb_df["tag"].map(
@@ -196,7 +531,6 @@ if not saved_df.empty:
         ("current_rank", None),
         ("current_score", None),
         ("best_rank_num", None),
-        ("best_rank_source", "없음"),
         ("best_score", "-"),
     ):
         if col not in saved_df.columns:
@@ -204,18 +538,17 @@ if not saved_df.empty:
 
     saved_df["banned_detected_kst"] = saved_df["banned_detected_kst"].fillna("")
     saved_df["리더보드"] = saved_df["on_leaderboard"].map({True: "현재", False: "이탈"})
+    saved_df["상태"] = saved_df["is_banned"].map({True: "정지", False: "AI 의심"})
 
-    def resolve_saved_status(row):
-        if row["is_banned"]:
-            return "정지"
-        return "AI 의심"
-
-    saved_df["상태"] = saved_df.apply(resolve_saved_status, axis=1)
-
-# 상단 요약 지표
+# 상단 요약 지표 (3칸)
 total_lb = len(lb_df)
 active_suspect_n = int((lb_df["상태"] == "AI 의심").sum()) if not lb_df.empty else 0
 banned_total_n = int((saved_df["is_banned"] == True).sum()) if not saved_df.empty else 0  # noqa: E712
+if not lb_df.empty:
+    live_banned_extra = int(
+        ((lb_df["상태"] == "정지") & (~lb_df["tag"].isin(saved_dict.keys()))).sum()
+    )
+    banned_total_n += live_banned_extra
 saved_total_n = len(saved_df)
 
 c1, c2, c3 = st.columns(3)
@@ -224,9 +557,17 @@ c2.metric("현재 AI 의심", f"{active_suspect_n}명")
 c3.metric("정지 감지 누적", f"{banned_total_n}명")
 
 rule_text = "최고등수 없음(-)" + (f" + #{int(threshold):,} 초과" if include_low_rank else "만")
+if is_live_mode:
+    source_text = (
+        f"**실시간 API ({LIVE_CACHE_TTL_SEC}초 캐시)** · "
+        f"{lb_meta.get('updated_at_kst', '-')} "
+        f"(프로필 API {lb_meta.get('api_fetched', 0)}회 / 캐시 {lb_meta.get('cache_hits', 0)}명)"
+    )
+else:
+    source_text = f"**저장 JSON 백업** · {lb_meta.get('updated_at_kst', '-')}"
+
 st.caption(
-    f"시즌: `{lb_meta.get('season_id', '-')}` · "
-    f"현재 필터: **{rule_text}** · "
+    f"{source_text} · 현재 필터: **{rule_text}** · "
     f"저장된 의심 누적: **{saved_total_n}명** (자동 저장 기준: 없음 + #{s_meta.get('save_threshold', 1000):,} 초과)"
 )
 
@@ -234,8 +575,7 @@ st.caption(
 if view_mode == "AI 의심 계정만":
     parts = []
     if not lb_df.empty:
-        lb_sus = lb_df[lb_df["상태"].isin(["AI 의심", "정지"])].copy()
-        parts.append(lb_sus)
+        parts.append(lb_df[lb_df["상태"].isin(["AI 의심", "정지"])].copy())
     if not saved_df.empty:
         lb_tags = set(lb_df["tag"].tolist()) if not lb_df.empty else set()
         off_banned = saved_df[(saved_df["is_banned"] == True) & (~saved_df["tag"].isin(lb_tags))].copy()  # noqa: E712
@@ -290,8 +630,11 @@ if not filtered.empty and search_q.strip():
 if filtered.empty:
     if view_mode == "정지 계정만":
         st.info("아직 정지(HTTP 404 조회 불가)로 감지된 계정이 없습니다.")
-    elif view_mode == "저장된 AI 의심 누적" and saved_df.empty:
-        st.info("아직 `data/suspects.json`이 생성되지 않았습니다. GitHub Actions를 한 번 실행해주세요.")
+    elif view_mode == "저장된 AI 의심 누적":
+        if not SUSPECTS_PATH.exists():
+            st.info("아직 `data/suspects.json`이 생성되지 않았습니다. GitHub Actions를 한 번 실행해주세요.")
+        else:
+            st.info("`data/suspects.json`은 생성되었지만, 현재 조건에 맞는 저장된 의심 계정이 0명입니다.")
     else:
         st.info("조건에 해당하는 계정이 없습니다.")
 else:
@@ -322,3 +665,19 @@ else:
         file_name=f"cr_ai_{file_suffix}_{lb_meta.get('season_id', 'latest')}.csv",
         mime="text/csv",
     )
+
+# 선택형 2분 자동 갱신 워처
+if auto_refresh and secret_token and hasattr(st, "fragment"):
+    @st.fragment(run_every=120)
+    def _auto_refresh_watcher():
+        now_ts = time.time()
+        last_ts = st.session_state.get("_auto_tick_ts")
+        if last_ts is None:
+            st.session_state["_auto_tick_ts"] = now_ts
+            return
+        if now_ts - last_ts >= 100:
+            st.session_state["_auto_tick_ts"] = now_ts
+            fetch_live_leaderboard.clear()
+            st.rerun()
+
+    _auto_refresh_watcher()
