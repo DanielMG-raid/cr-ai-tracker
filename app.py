@@ -381,7 +381,7 @@ def build_display_df(df: pd.DataFrame) -> pd.DataFrame:
         "현재점수": pd.to_numeric(df["current_score"], errors="coerce"),
         "최고등수": pd.to_numeric(df["best_rank_num"], errors="coerce"),
         "최고점수": df["best_score"],
-        "리더보드": df["리더보드"],
+        "리더보드": df["리더보드"].where(df["상태"] != "정지", "정지"),
         "클랜": df["clan"],
         "마지막확인": df["last_checked_kst"],
         "RoyaleAPI": df["royaleapi_url"],
