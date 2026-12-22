@@ -2,7 +2,7 @@ name: Collect Leaderboard
 
 on:
   schedule:
-    - cron: "15 */2 * * *"   # 2시간마다 자동 실행 (매 짝수 시 15분 UTC)
+    - cron: "*/15 * * * *"    # 15분마다 자동 실행 (하루 최대 96회)
   workflow_dispatch:          # GitHub Actions 탭에서 수동 실행 버튼 활성화
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
           CR_API_BASE_URL: https://proxy.royaleapi.dev/v1
           LEADERBOARD_LIMIT: "200"
           SUSPECT_SAVE_THRESHOLD: "1000"
-          MAX_SUSPECT_RECHECKS: "300"
+          MAX_SUSPECT_RECHECKS: "80"
         run: python collector.py
 
       - name: Commit and push updated data
