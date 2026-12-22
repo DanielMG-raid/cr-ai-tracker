@@ -153,31 +153,7 @@ with st.sidebar:
     search_q = st.text_input("닉네임 또는 태그 검색", placeholder="예: Dino 또는 20YC")
 
     st.divider()
-    st.subheader("단건 실시간 조회")
-    secret_token = None
-    try:
-        secret_token = st.secrets.get("CR_API_TOKEN")
-    except Exception:
-        secret_token = None
 
-    if not secret_token:
-        st.caption("Streamlit Secrets에 `CR_API_TOKEN`을 넣으면 태그 실시간 조회가 활성화됩니다.")
-    else:
-        tag_q = st.text_input("플레이어 태그", placeholder="#20YC22PLG2")
-        if st.button("조회") and tag_q.strip():
-            try:
-                p = lookup_single_tag(tag_q, secret_token)
-                b_num, b_text, b_score = parse_single_best(p)
-                is_sus = matches_suspect_rule(b_num, True, include_low_rank, int(threshold))
-                label = "AI 의심" if is_sus else "정상"
-                st.success(f"[{label}] {p.get('name')} ({p.get('tag')})\n최고등수: {b_text} / 최고점수: {b_score}")
-            except requests.HTTPError as e:
-                if e.response is not None and e.response.status_code == 404:
-                    st.error("정지 의심 (HTTP 404): 계정 정보를 불러올 수 없습니다.")
-                else:
-                    st.error(f"조회 실패: {e}")
-            except Exception as e:
-                st.error(f"조회 실패: {e}")
 
 # 리더보드 행 상태 계산 (기존 JSON 호환 포함)
 if not lb_df.empty:
