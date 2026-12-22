@@ -218,7 +218,7 @@ active_suspect_n = int((lb_df["상태"] == "AI 의심").sum()) if not lb_df.empt
 banned_total_n = int((saved_df["is_banned"] == True).sum()) if not saved_df.empty else 0  # noqa: E712
 saved_total_n = len(saved_df)
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3 = st.columns(3)
 c1.metric("현재 리더보드", f"{total_lb}명")
 c2.metric("현재 AI 의심", f"{active_suspect_n}명")
 c3.metric("정지 감지 누적", f"{banned_total_n}명")
