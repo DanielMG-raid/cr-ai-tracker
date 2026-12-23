@@ -1,12 +1,12 @@
 {
   "meta": {
-    "updated_at_utc": "2026-12-23T00:50:36.738385+00:00",
-    "updated_at_kst": "2026-12-23 09:50 KST",
+    "updated_at_utc": "2026-12-23T00:52:03.274826+00:00",
+    "updated_at_kst": "2026-12-23 09:52 KST",
     "season_id": "live",
     "total_players": 200,
     "suspect_save_threshold": 1000,
-    "cache_hits": 182,
-    "api_fetched": 18
+    "cache_hits": 183,
+    "api_fetched": 17
   },
   "players": [
     {
