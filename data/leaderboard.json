@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated_at_utc": "2026-12-23T06:40:37.292260+00:00",
-    "updated_at_kst": "2026-12-23 15:40 KST",
+    "updated_at_utc": "2026-12-23T06:43:05.948995+00:00",
+    "updated_at_kst": "2026-12-23 15:43 KST",
     "season_id": "live",
     "total_players": 200,
     "suspect_save_threshold": 1000,
@@ -2051,23 +2051,10 @@
       "royaleapi_url": "https://royaleapi.com/player/20CRQ9R0U9"
     },
     {
-      "tag": "#Y2GY98YL",
-      "name": "DfuZe✨",
-      "clan": "The Darkness",
-      "current_rank": 158,
-      "current_score": 2631,
-      "best_rank_num": 17,
-      "best_rank_source": "현",
-      "best_score": "3747",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/Y2GY98YL"
-    },
-    {
       "tag": "#UJYRYCU9",
       "name": "鬼舞辻無惨",
       "clan": "-",
-      "current_rank": 159,
+      "current_rank": 158,
       "current_score": 2631,
       "best_rank_num": 7,
       "best_rank_source": "현",
@@ -2080,7 +2067,7 @@
       "tag": "#JPCRVGLY",
       "name": "すずかもね？",
       "clan": "The Darkness",
-      "current_rank": 160,
+      "current_rank": 159,
       "current_score": 2631,
       "best_rank_num": 4,
       "best_rank_source": "현",
@@ -2093,7 +2080,7 @@
       "tag": "#2U90P0Y",
       "name": "Sika",
       "clan": "Hassut Apinat",
-      "current_rank": 161,
+      "current_rank": 160,
       "current_score": 2630,
       "best_rank_num": 723,
       "best_rank_source": "현",
@@ -2106,7 +2093,7 @@
       "tag": "#20CQJ99GVG",
       "name": "황태 발닦개",
       "clan": "-",
-      "current_rank": 162,
+      "current_rank": 161,
       "current_score": 2630,
       "best_rank_num": 417,
       "best_rank_source": "현",
@@ -2114,6 +2101,19 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/20CQJ99GVG"
+    },
+    {
+      "tag": "#UJRQGQCUJ",
+      "name": "HL丨Haji✨弥雾",
+      "clan": "从零开始的异世界✨",
+      "current_rank": 162,
+      "current_score": 2628,
+      "best_rank_num": 175,
+      "best_rank_source": "현",
+      "best_score": "3228",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/UJRQGQCUJ"
     },
     {
       "tag": "#QQ8YQL290",
