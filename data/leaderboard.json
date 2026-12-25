@@ -1,12 +1,12 @@
 {
   "meta": {
-    "updated_at_utc": "2026-12-25T04:00:48.398209+00:00",
-    "updated_at_kst": "2026-12-25 13:00 KST",
+    "updated_at_utc": "2026-12-25T04:05:29.974856+00:00",
+    "updated_at_kst": "2026-12-25 13:05 KST",
     "season_id": "live",
     "total_players": 200,
     "suspect_save_threshold": 1000,
-    "cache_hits": 183,
-    "api_fetched": 17
+    "cache_hits": 182,
+    "api_fetched": 18
   },
   "players": [
     {
@@ -907,10 +907,23 @@
       "royaleapi_url": "https://royaleapi.com/player/VJ2J0P2R2"
     },
     {
+      "tag": "#2YG8QY22G",
+      "name": "⭐️HiroIsGoD⭐️™️",
+      "clan": "Osmanli 1453",
+      "current_rank": 70,
+      "current_score": 2877,
+      "best_rank_num": 8365,
+      "best_rank_source": "현",
+      "best_score": "2158",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/2YG8QY22G"
+    },
+    {
       "tag": "#V0L800PUJ",
       "name": "CHN Betfas✨",
       "clan": "-",
-      "current_rank": 70,
+      "current_rank": 71,
       "current_score": 2877,
       "best_rank_num": 2,
       "best_rank_source": "현",
@@ -923,7 +936,7 @@
       "tag": "#C0CYVCVYC",
       "name": "Maia",
       "clan": "NoA",
-      "current_rank": 71,
+      "current_rank": 72,
       "current_score": 2873,
       "best_rank_num": 28,
       "best_rank_source": "현",
@@ -936,7 +949,7 @@
       "tag": "#G0CYJ00J",
       "name": "Nicoco23",
       "clan": "CLASH COACHING",
-      "current_rank": 72,
+      "current_rank": 73,
       "current_score": 2871,
       "best_rank_num": 1,
       "best_rank_source": "현",
@@ -949,7 +962,7 @@
       "tag": "#2QP2R9JY8",
       "name": "Blaskxy❤️",
       "clan": "TIKTOK",
-      "current_rank": 73,
+      "current_rank": 74,
       "current_score": 2864,
       "best_rank_num": 303,
       "best_rank_source": "현",
@@ -962,7 +975,7 @@
       "tag": "#P09Q8CYY0",
       "name": "すずか",
       "clan": "-",
-      "current_rank": 74,
+      "current_rank": 75,
       "current_score": 2862,
       "best_rank_num": 76,
       "best_rank_source": "현",
@@ -975,7 +988,7 @@
       "tag": "#2P2GQ8UC",
       "name": "Ghostpsycho",
       "clan": "ICECUP",
-      "current_rank": 75,
+      "current_rank": 76,
       "current_score": 2862,
       "best_rank_num": 52,
       "best_rank_source": "구",
@@ -988,7 +1001,7 @@
       "tag": "#LPRR9P",
       "name": "RUBIZALEZ",
       "clan": "chocotojos crew",
-      "current_rank": 76,
+      "current_rank": 77,
       "current_score": 2858,
       "best_rank_num": 5,
       "best_rank_source": "구",
@@ -1001,7 +1014,7 @@
       "tag": "#C0V0UQ9UY",
       "name": "Ryley",
       "clan": "SmokedOut",
-      "current_rank": 77,
+      "current_rank": 78,
       "current_score": 2858,
       "best_rank_num": 6,
       "best_rank_source": "현",
@@ -1014,7 +1027,7 @@
       "tag": "#VR90898",
       "name": "Rainbow",
       "clan": "Five Stars",
-      "current_rank": 78,
+      "current_rank": 79,
       "current_score": 2857,
       "best_rank_num": 18,
       "best_rank_source": "현",
@@ -1027,7 +1040,7 @@
       "tag": "#202JYC8QL2",
       "name": "Quentino❤️Remyy",
       "clan": "NoA",
-      "current_rank": 79,
+      "current_rank": 80,
       "current_score": 2856,
       "best_rank_num": 105,
       "best_rank_source": "현",
@@ -1035,19 +1048,6 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/202JYC8QL2"
-    },
-    {
-      "tag": "#2YG8QY22G",
-      "name": "⭐️HiroIsGoD⭐️™️",
-      "clan": "Osmanli 1453",
-      "current_rank": 80,
-      "current_score": 2854,
-      "best_rank_num": 8365,
-      "best_rank_source": "현",
-      "best_score": "2158",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/2YG8QY22G"
     },
     {
       "tag": "#208YP2822J",
@@ -1674,10 +1674,23 @@
       "royaleapi_url": "https://royaleapi.com/player/RGVPGYGPL"
     },
     {
+      "tag": "#20PY92L28J",
+      "name": "Mr™️",
+      "clan": "LodyTV on x",
+      "current_rank": 129,
+      "current_score": 2775,
+      "best_rank_num": null,
+      "best_rank_source": "없음",
+      "best_score": "1717",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/20PY92L28J"
+    },
+    {
       "tag": "#PYPGQUPGP",
       "name": "YT Issei_CR",
       "clan": "Isseiの独り言",
-      "current_rank": 129,
+      "current_rank": 130,
       "current_score": 2774,
       "best_rank_num": 1,
       "best_rank_source": "현",
@@ -1690,7 +1703,7 @@
       "tag": "#YC98UYCV",
       "name": "Morter",
       "clan": "droy fan club",
-      "current_rank": 130,
+      "current_rank": 131,
       "current_score": 2773,
       "best_rank_num": 12,
       "best_rank_source": "현",
@@ -1698,19 +1711,6 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/YC98UYCV"
-    },
-    {
-      "tag": "#PLCGGYU99",
-      "name": "Alemão",
-      "clan": "Sandstorm BR",
-      "current_rank": 131,
-      "current_score": 2772,
-      "best_rank_num": 447,
-      "best_rank_source": "현",
-      "best_score": "3224",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/PLCGGYU99"
     },
     {
       "tag": "#R09228V",
@@ -1960,17 +1960,17 @@
       "royaleapi_url": "https://royaleapi.com/player/YJJLQQ8YQ"
     },
     {
-      "tag": "#20PY92L28J",
-      "name": "Mr™️",
-      "clan": "LodyTV on x",
+      "tag": "#PLCGGYU99",
+      "name": "Alemão",
+      "clan": "Sandstorm BR",
       "current_rank": 151,
       "current_score": 2749,
-      "best_rank_num": null,
-      "best_rank_source": "없음",
-      "best_score": "1717",
+      "best_rank_num": 447,
+      "best_rank_source": "현",
+      "best_score": "3224",
       "profile_ok": true,
       "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/20PY92L28J"
+      "royaleapi_url": "https://royaleapi.com/player/PLCGGYU99"
     },
     {
       "tag": "#PRRRY0LRR",
@@ -2597,17 +2597,17 @@
       "royaleapi_url": "https://royaleapi.com/player/22LC8JG02"
     },
     {
-      "tag": "#8U00CV9Q",
-      "name": "✨ Alex Prime ✨",
-      "clan": "QUEEENN ♿️♿️♿️",
+      "tag": "#29JU2JPYV",
+      "name": "Toji✨Saif",
+      "clan": "-",
       "current_rank": 200,
       "current_score": 2707,
-      "best_rank_num": 439,
-      "best_rank_source": "현",
-      "best_score": "3315",
+      "best_rank_num": null,
+      "best_rank_source": "없음",
+      "best_score": "League 2",
       "profile_ok": true,
       "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/8U00CV9Q"
+      "royaleapi_url": "https://royaleapi.com/player/29JU2JPYV"
     }
   ]
 }
