@@ -1,12 +1,12 @@
 {
   "meta": {
-    "updated_at_utc": "2026-12-28T12:15:34.130261+00:00",
-    "updated_at_kst": "2026-12-28 21:15 KST",
+    "updated_at_utc": "2026-12-28T12:20:34.640653+00:00",
+    "updated_at_kst": "2026-12-28 21:20 KST",
     "season_id": "live",
     "total_players": 200,
     "suspect_save_threshold": 1000,
-    "cache_hits": 175,
-    "api_fetched": 25
+    "cache_hits": 176,
+    "api_fetched": 24
   },
   "players": [
     {
@@ -1973,10 +1973,23 @@
       "royaleapi_url": "https://royaleapi.com/player/YUULJP2JP"
     },
     {
+      "tag": "#LYYRJ82U0",
+      "name": "STARR NOVA",
+      "clan": "NoA",
+      "current_rank": 152,
+      "current_score": 2891,
+      "best_rank_num": 22,
+      "best_rank_source": "현",
+      "best_score": "3786",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/LYYRJ82U0"
+    },
+    {
       "tag": "#2P2GQ8UC",
       "name": "Ghostpsycho",
       "clan": "ICECUP",
-      "current_rank": 152,
+      "current_rank": 153,
       "current_score": 2887,
       "best_rank_num": 52,
       "best_rank_source": "구",
@@ -1989,7 +2002,7 @@
       "tag": "#UU2008JVG",
       "name": "Gunno",
       "clan": "ig4ethan",
-      "current_rank": 153,
+      "current_rank": 154,
       "current_score": 2886,
       "best_rank_num": 61,
       "best_rank_source": "현",
@@ -2002,7 +2015,7 @@
       "tag": "#V2UVC0RV0",
       "name": "难相见✨瓜呱",
       "clan": "יא 4 הרצוג!!!!",
-      "current_rank": 154,
+      "current_rank": 155,
       "current_score": 2884,
       "best_rank_num": 32,
       "best_rank_source": "현",
@@ -2015,7 +2028,7 @@
       "tag": "#PGJPCU0J",
       "name": "⚡️the legend⚡️",
       "clan": "The G❄️ats",
-      "current_rank": 155,
+      "current_rank": 156,
       "current_score": 2884,
       "best_rank_num": 442,
       "best_rank_source": "현",
@@ -2023,19 +2036,6 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/PGJPCU0J"
-    },
-    {
-      "tag": "#VQCLCGG0C",
-      "name": "AK boite",
-      "clan": "FC STMG",
-      "current_rank": 156,
-      "current_score": 2883,
-      "best_rank_num": null,
-      "best_rank_source": "없음",
-      "best_score": "League 1",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/VQCLCGG0C"
     },
     {
       "tag": "#UG2LC2P0G",
@@ -2155,17 +2155,17 @@
       "royaleapi_url": "https://royaleapi.com/player/VC9PYQ028"
     },
     {
-      "tag": "#LYYRJ82U0",
-      "name": "STARR NOVA",
-      "clan": "NoA",
+      "tag": "#J0VU9CGP",
+      "name": "SK Dominik",
+      "clan": "My Dooom is CR",
       "current_rank": 166,
-      "current_score": 2867,
-      "best_rank_num": 22,
+      "current_score": 2869,
+      "best_rank_num": 1,
       "best_rank_source": "현",
-      "best_score": "3786",
+      "best_score": "3834",
       "profile_ok": true,
       "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/LYYRJ82U0"
+      "royaleapi_url": "https://royaleapi.com/player/J0VU9CGP"
     },
     {
       "tag": "#VL2P09U2G",
@@ -2376,23 +2376,10 @@
       "royaleapi_url": "https://royaleapi.com/player/9LGYYV9G"
     },
     {
-      "tag": "#YYLVLC0G9",
-      "name": "Arisu",
-      "clan": "ALL N NONE",
-      "current_rank": 183,
-      "current_score": 2853,
-      "best_rank_num": 153,
-      "best_rank_source": "현",
-      "best_score": "3264",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/YYLVLC0G9"
-    },
-    {
       "tag": "#PLCGGYU99",
       "name": "Alemão",
       "clan": "Sandstorm BR",
-      "current_rank": 184,
+      "current_rank": 183,
       "current_score": 2853,
       "best_rank_num": 447,
       "best_rank_source": "현",
@@ -2405,7 +2392,7 @@
       "tag": "#G9YV9GR8R",
       "name": "Mohamed Light",
       "clan": "جيش الزقح",
-      "current_rank": 185,
+      "current_rank": 184,
       "current_score": 2851,
       "best_rank_num": 1,
       "best_rank_source": "현",
@@ -2418,7 +2405,7 @@
       "tag": "#G0CYJ00J",
       "name": "Nicoco23",
       "clan": "CLASH COACHING",
-      "current_rank": 186,
+      "current_rank": 185,
       "current_score": 2850,
       "best_rank_num": 1,
       "best_rank_source": "현",
@@ -2431,7 +2418,7 @@
       "tag": "#UL8Q2CGLP",
       "name": "Andrés The Boss",
       "clan": "NICA LEAGUE •",
-      "current_rank": 187,
+      "current_rank": 186,
       "current_score": 2849,
       "best_rank_num": 178,
       "best_rank_source": "현",
@@ -2444,7 +2431,7 @@
       "tag": "#202GUYUP",
       "name": "Wyze❤️Ultimo",
       "clan": "OnetrickFallito",
-      "current_rank": 188,
+      "current_rank": 187,
       "current_score": 2848,
       "best_rank_num": 99,
       "best_rank_source": "현",
@@ -2452,6 +2439,19 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/202GUYUP"
+    },
+    {
+      "tag": "#VQCLCGG0C",
+      "name": "AK boite",
+      "clan": "FC STMG",
+      "current_rank": 188,
+      "current_score": 2846,
+      "best_rank_num": null,
+      "best_rank_source": "없음",
+      "best_score": "League 1",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/VQCLCGG0C"
     },
     {
       "tag": "#20CRQ9R0U9",
