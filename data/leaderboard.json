@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated_at_utc": "2026-12-30T13:10:35.117683+00:00",
-    "updated_at_kst": "2026-12-30 22:10 KST",
+    "updated_at_utc": "2026-12-30T13:15:34.866664+00:00",
+    "updated_at_kst": "2026-12-30 22:15 KST",
     "season_id": "live",
     "total_players": 200,
     "suspect_save_threshold": 1000,
@@ -62,24 +62,11 @@
       "royaleapi_url": "https://royaleapi.com/player/P89P2JYUP"
     },
     {
-      "tag": "#UJGUGVQQU",
-      "name": "AK✨Rift.guide",
-      "clan": "prac",
-      "current_rank": 5,
-      "current_score": 3364,
-      "best_rank_num": null,
-      "best_rank_source": "없음",
-      "best_score": "League 2",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/UJGUGVQQU"
-    },
-    {
       "tag": "#U2GLL2G8R",
       "name": "CAL BEYOR",
       "clan": "ReBirth of Fire",
-      "current_rank": 6,
-      "current_score": 3347,
+      "current_rank": 5,
+      "current_score": 3378,
       "best_rank_num": null,
       "best_rank_source": "없음",
       "best_score": "1075",
@@ -91,7 +78,7 @@
       "tag": "#J02VCV2C0",
       "name": "Eurus",
       "clan": "No",
-      "current_rank": 7,
+      "current_rank": 6,
       "current_score": 3346,
       "best_rank_num": 7,
       "best_rank_source": "현",
@@ -99,6 +86,19 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/J02VCV2C0"
+    },
+    {
+      "tag": "#UJGUGVQQU",
+      "name": "AK✨Rift.guide",
+      "clan": "prac",
+      "current_rank": 7,
+      "current_score": 3333,
+      "best_rank_num": null,
+      "best_rank_source": "없음",
+      "best_score": "League 2",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/UJGUGVQQU"
     },
     {
       "tag": "#UGU2QLJVL",
@@ -2324,17 +2324,17 @@
       "royaleapi_url": "https://royaleapi.com/player/RV99YLRCQ"
     },
     {
-      "tag": "#20R9P0JJJC",
-      "name": "Khalid Light",
-      "clan": "QuantuM FluX",
+      "tag": "#CR8P920CC",
+      "name": "Gzx❤️一颗小卤蛋",
+      "clan": "国服创作者代码：mimimi",
       "current_rank": 179,
-      "current_score": 2992,
-      "best_rank_num": null,
-      "best_rank_source": "없음",
-      "best_score": "League 3",
+      "current_score": 2993,
+      "best_rank_num": 8,
+      "best_rank_source": "현",
+      "best_score": "3458",
       "profile_ok": true,
       "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/20R9P0JJJC"
+      "royaleapi_url": "https://royaleapi.com/player/CR8P920CC"
     },
     {
       "tag": "#G08PLRLV9",
@@ -2363,10 +2363,23 @@
       "royaleapi_url": "https://royaleapi.com/player/UJJ2YVLQR"
     },
     {
+      "tag": "#P2JC98U0",
+      "name": "Mir",
+      "clan": "キタキタキタキタワイテキタ",
+      "current_rank": 182,
+      "current_score": 2987,
+      "best_rank_num": 138,
+      "best_rank_source": "구",
+      "best_score": "3105",
+      "profile_ok": true,
+      "is_banned": false,
+      "royaleapi_url": "https://royaleapi.com/player/P2JC98U0"
+    },
+    {
       "tag": "#UJGCC9ULR",
       "name": "raad ❄️",
       "clan": "-",
-      "current_rank": 182,
+      "current_rank": 183,
       "current_score": 2985,
       "best_rank_num": 41,
       "best_rank_source": "현",
@@ -2379,7 +2392,7 @@
       "tag": "#VC0P2Q29V",
       "name": "AK✨Fahad",
       "clan": "droy fan club",
-      "current_rank": 183,
+      "current_rank": 184,
       "current_score": 2983,
       "best_rank_num": 1610,
       "best_rank_source": "현",
@@ -2392,7 +2405,7 @@
       "tag": "#20JUUL9RP2",
       "name": "IRS Took My Mom",
       "clan": "The Trust Fund",
-      "current_rank": 184,
+      "current_rank": 185,
       "current_score": 2977,
       "best_rank_num": null,
       "best_rank_source": "없음",
@@ -2405,7 +2418,7 @@
       "tag": "#202RCPCL0Y",
       "name": "Lrip",
       "clan": "-",
-      "current_rank": 185,
+      "current_rank": 186,
       "current_score": 2972,
       "best_rank_num": 19,
       "best_rank_source": "현",
@@ -2418,7 +2431,7 @@
       "tag": "#20JQY0V88J",
       "name": "Buster",
       "clan": "SmokedOut",
-      "current_rank": 186,
+      "current_rank": 187,
       "current_score": 2971,
       "best_rank_num": 114,
       "best_rank_source": "현",
@@ -2426,19 +2439,6 @@
       "profile_ok": true,
       "is_banned": false,
       "royaleapi_url": "https://royaleapi.com/player/20JQY0V88J"
-    },
-    {
-      "tag": "#CR8P920CC",
-      "name": "Gzx❤️一颗小卤蛋",
-      "clan": "国服创作者代码：mimimi",
-      "current_rank": 187,
-      "current_score": 2968,
-      "best_rank_num": 8,
-      "best_rank_source": "현",
-      "best_score": "3458",
-      "profile_ok": true,
-      "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/CR8P920CC"
     },
     {
       "tag": "#RP8LJC9GP",
@@ -2519,17 +2519,17 @@
       "royaleapi_url": "https://royaleapi.com/player/C89L0002L"
     },
     {
-      "tag": "#P2JC98U0",
-      "name": "Mir",
-      "clan": "キタキタキタキタワイテキタ",
+      "tag": "#20R9P0JJJC",
+      "name": "Khalid Light",
+      "clan": "QuantuM FluX",
       "current_rank": 194,
-      "current_score": 2954,
-      "best_rank_num": 138,
-      "best_rank_source": "구",
-      "best_score": "3105",
+      "current_score": 2959,
+      "best_rank_num": null,
+      "best_rank_source": "없음",
+      "best_score": "League 3",
       "profile_ok": true,
       "is_banned": false,
-      "royaleapi_url": "https://royaleapi.com/player/P2JC98U0"
+      "royaleapi_url": "https://royaleapi.com/player/20R9P0JJJC"
     },
     {
       "tag": "#GPR2CPGLY",
